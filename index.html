@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WorldEdit Araç Kutusu 3</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%2790%27 font-size=%2790%27%3E🧱%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f4f1;--fg:#1d1d1b;--card:#fff;--bd:#d6d6d0;--ac:#2f7d4f;--sky:#cfe8f7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--fg:#ececea;--card:#222427;--bd:#3a3d41;--ac:#5fbf86;--sky:#1d2a35}}
+:root[data-theme="dark"]{--bg:#17181a;--fg:#ececea;--card:#222427;--bd:#3a3d41;--ac:#5fbf86;--sky:#1d2a35}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;padding:10px}
+h1{font-size:18px;margin:0 0 6px}h2{font-size:15px;margin:12px 0 6px}
+#cv{width:100%;height:46vh;min-height:260px;background:var(--sky);border:1px solid var(--bd);border-radius:8px;touch-action:none;display:block}
+#tabs{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+button,label.b{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer}
+#tabs button.off{background:var(--card);color:var(--fg);border:1px solid var(--bd)}
+input,select,textarea{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:5px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid var(--bd);padding:3px}
+.box{overflow-x:auto;max-height:260px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;background:var(--card)}
+.ch{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px;margin:8px 0}
+.ch textarea{width:100%;height:60px;box-sizing:border-box;font:11px monospace}
+.sp{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.m{font-size:12px;opacity:.8}
+</style></head><body>
+<h1>WorldEdit Araç Kutusu 3</h1>
+<canvas id="cv"></canvas><div id="st" class="m"></div>
+<div class="row"><button id="vr">Görünümü sıfırla</button><span class="m">1 parmak: döndür · 2 parmak: yakınlaştır + kaydır · masaüstü: sağ tık/Shift = kaydır</span></div>
+<div id="tabs"><button data-t="tb">Bloklar</button><button data-t="tp" class="off">2D Pixel</button><button data-t="ts" class="off">3D Yapı / Model</button><button data-t="tc" class="off">Şekiller</button></div>
+
+<section id="tb">
+<div class="row"><input id="bn" placeholder="blok adı (örn. concrete_pink)"><input id="bc" type="color" value="#808080"><button id="ba">Ekle / Güncelle</button></div>
+<div class="m">Kayıtlar bu tarayıcıda saklanır. Eklediğin blok listenin en üstüne gelir ve aktif olur. Silme sadece senin tıklamanla olur. "Aktif" kapalı bloklar 2D'de kullanılmaz.</div>
+<div class="box"><table id="bt"></table></div>
+<div class="row"><button id="bs">Eksik varsayılanları ekle</button><button id="be">Dışa aktar</button><button id="bi">İçe aktar (ekler)</button></div>
+<textarea id="bx" style="width:100%;height:60px;box-sizing:border-box" placeholder="Dışa aktarılan JSON burada görünür; içe aktarmak için yapıştır"></textarea>
+</section>
+
+<section id="tp" hidden>
+<div class="row"><label class="b">Resim seç<input id="pf" type="file" accept="image/*" hidden></label>
+<select id="pr"><option>16</option><option>32</option><option selected>64</option><option>128</option><option>256</option></select>
+<select id="pd"><option value="w">Duvar (dikey)</option><option value="f">Zemin (yatay)</option></select>
+<button id="pg">Üret</button></div>
+<div class="m">Çözünürlük, resmin uzun kenarının blok sayısıdır. Renkler Bloklar sekmesindeki aktif bloklara eşlenir.</div>
+</section>
+
+<section id="ts" hidden>
+<div class="row"><label class="b">Dosya seç (.nbt .schem .litematic .vox .obj)<input id="nf" type="file" hidden></label><input id="ms" type="number" value="64" min="8" max="256" style="width:70px" title="OBJ uzun kenar (blok)"><button id="ng">Üret</button><button id="na">Hepsini otomatik yap</button><label><input type="checkbox" id="nfull" checked> Özel blok yoksa tam blok koy</label></div>
+<div class="m">Kutudaki sayı sadece .obj için: modelin uzun kenarı kaç blok olsun. .obj yüzey olarak (içi boş) çevrilir, malzemelerine blok seçebilirsin. .vox renkleri en yakın bloğa eşlenir.</div>
+<div class="m">Her blok için "Otomatik" kayıtlı bloklarından rengi en yakın olanı seçer. İstersen listeden başka blok seç ya da "Atla" de. Seçimlerin kaydedilir. Merdiven ve slab için Bloklar sekmesinde stair_ / slab_ ile başlayan kayıt gerekir.</div>
+<div class="box"><table id="nt"></table></div><datalist id="dl"></datalist>
+</section>
+
+<section id="tc" hidden>
+<div class="row"><select id="cs"><option value="cyl">cyl (dolu silindir)</option><option value="hcyl">hcyl (boş silindir)</option><option value="spr">spr (dolu küre)</option><option value="hspr">hspr (boş küre)</option><option value="do">do (dolu kubbe)</option><option value="hdo">hdo (boş kubbe)</option></select>
+<select id="ca"><option>y</option><option>x</option><option>z</option></select>
+<input id="ch" type="number" value="1" min="1" style="width:60px" title="yükseklik (sadece cyl/hcyl)">
+<input id="cr" type="number" value="10" min="1" style="width:60px" title="yarıçap">
+<input id="cb" list="dl" value="stone" placeholder="blok"></div>
+<div class="row">Konum x,y,z: <input id="cx" type="number" value="0" style="width:60px"><input id="cy" type="number" value="0" style="width:60px"><input id="cz" type="number" value="0" style="width:60px"><button id="cadd">Ekle</button><button id="cgen">Üret</button><button id="cclr">Temizle</button></div>
+<div class="m">Eksen ve yükseklik sadece cyl/hcyl içindir. Sayı yarıçaptır. Sınırlar: cyl/hcyl 70, spr/hspr 10, do/hdo 20. Konum, /1 noktasına göre kaydırmadır. Önizleme yaklaşıktır.</div>
+<div id="cl" class="ch"></div>
+</section>
+
+<h2>Parçalar</h2><div class="row"><button id="pdf">Hepsini PDF indir</button><button id="txt">Hepsini .txt indir</button></div><div id="out"></div>
+<script src="three.min.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script>
+/*CORE*/
+const K=(x,y,z)=>x+','+y+','+z,UK=k=>k.split(',').map(Number);
+const DR=[[0,1],[1,0],[0,-1],[-1,0]],RI={20:0,23:1,22:2,21:3};
+function boxOf(x,y,z,n,p){const c=colOf(n),cx=x+.5,cz=z+.5;
+if(n.startsWith('stair_')){const inv=p>=20,[dx,dz]=DR[inv?RI[p]:p];return[[cx,y+(inv?.75:.25),cz,1,.5,1,c],[cx+dx*.25,y+(inv?.25:.75),cz+dz*.25,dx?.5:1,.5,dz?.5:1,c]]}
+if(n.startsWith('slab_'))return[[cx,y+(p>=20?.75:.25),cz,1,.5,1,c]];
+if(n.includes('ladder')){const[dx,dz]={2:[1,0],3:[-1,0],4:[0,1],5:[0,-1]}[p]||[0,1];return[[cx+dx*.45,y+.5,cz+dz*.45,dx?.1:.9,1,dz?.1:.9,c]]}
+return[[cx,y+.45,cz,.9,.9,.9,c]]}
+function cubes(C){const vis=new Set(),it=[],ks=[...C.keys()].map(UK).sort((a,b)=>a[1]-b[1]||a[2]-b[2]||a[0]-b[0]);
+const ok=(x,y,z,n)=>C.get(K(x,y,z))===n&&!vis.has(K(x,y,z));
+for(const[x,y,z]of ks){if(vis.has(K(x,y,z)))continue;const n=C.get(K(x,y,z));let w=1,d=1,h=1;
+while(ok(x+w,y,z,n))w++;if(w%2==0)w--;
+const row=()=>{for(let i=0;i<w;i++)if(!ok(x+i,y,z+d,n))return 0;return 1};while(row())d++;if(d%2==0)d--;
+const lay=()=>{for(let i=0;i<w;i++)for(let j=0;j<d;j++)if(!ok(x+i,y+h,z+j,n))return 0;return 1};while(lay())h++;
+for(let i=0;i<w;i++)for(let j=0;j<d;j++)for(let k=0;k<h;k++)vis.add(K(x+i,y+k,z+j));
+it.push({t:[x+((w-1)>>1),y,z+((d-1)>>1)],ls:[`/cube ${w} ${h} ${d} ${n}`],bs:[[x+w/2,y+h/2,z+d/2,w,h,d,colOf(n)]]})}return it}
+function specials(SP){const sv=new Set(),it=[],ks=[...SP.keys()].map(UK).sort((a,b)=>a[1]-b[1]||a[2]-b[2]||a[0]-b[0]);
+const eq=(a,b)=>b&&a[0]==b[0]&&a[1]==b[1];
+for(const[x,y,z]of ks){if(sv.has(K(x,y,z)))continue;const v=SP.get(K(x,y,z));let best=['x',1,1,0,0];
+for(const[ax,a,b,c]of[['x',1,0,0],['y',0,1,0],['z',0,0,1]]){let L=1;while(eq(v,SP.get(K(x+a*L,y+b*L,z+c*L)))&&!sv.has(K(x+a*L,y+b*L,z+c*L)))L++;if(L>best[1])best=[ax,L,a,b,c]}
+const[ax,L,a,b,c]=best,bs=[];for(let i=0;i<L;i++){sv.add(K(x+a*i,y+b*i,z+c*i));bs.push(...boxOf(x+a*i,y+b*i,z+c*i,v[0],v[1]))}
+it.push({t:[x,y,z],ls:[`/s ${v[0]}`].concat(v[1]?[`/param2 ${v[1]}`]:[],L>1?[`/stk ${ax} ${L-1}`]:[]),bs})}return it}
+function chunk(it){const sh=(a,b)=>[0,1,2].filter(i=>a[i]!=b[i]).map(i=>`/shift ${'xyz'[i]} ${b[i]-a[i]}`),ln=l=>l.reduce((s,x)=>s+x.length+1,0);
+const ch=[];let pos=[0,0,0],cur=['/1','/2'],cl=ln(cur);
+for(const{t,ls}of it){let g=sh(pos,t).concat(ls);if(cl+ln(g)>10000){ch.push(cur.join('\n')+'\n');cur=['/1','/2'].concat(sh([0,0,0],pos));cl=ln(cur);g=sh(pos,t).concat(ls)}cur.push(...g);cl+=ln(g);pos=t}
+ch.push(cur.join('\n')+'\n');return ch}
+/*ENDCORE*/
+const FD={south:0,west:1,north:2,east:3},INV={0:20,1:23,2:22,3:21},LAD={north:4,south:5,east:2,west:3},CHF={north:0,east:1,south:2,west:3};
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SEED="concrete_white:d9dcdc concrete_grey:7f8283 concrete_dark_grey:3d4044 concrete_black:161619 concrete_red:a02722 concrete_orange:e06100 concrete_yellow:f1af15 concrete_green:5e7c16 concrete_dark_green:495b24 concrete_cyan:157788 concrete_blue:2c2e8f concrete_violet:64209c concrete_magenta:a9309f concrete_pink:d5658f concrete_brown:603c20 stone:7d7d7d stonebrick:767676 cobble:838383 amethyst_block:9b6fc4 calcite_block:e0e0d8 basalt_block:4a4a4e pine:b0683c birch:d6c28a acacia:a8512f jungle_wood:5a3d22 jungle_tree:43301c birch_tree:d9d3bd coalblock:222226 sand:dbcf9e sandstone:d2c58b snow:f5fafa ice:9bc3f0 packedice:7fa7e0 obsidian:1f1630 steelblock:c9ccd0 diamondblock:6ee7e0 cracked_white:dcdcd2 carved_dark_green:2f5a3a glass_magenta:d060c8 lightstone_gray_off:cfcfcf stair_concrete_concrete_violet:64209c slab_concrete_concrete_violet:64209c ladder:a8793a chest:8a5a2b";
+/* ====== BURAYA YENİ BLOKLARI EKLE ======
+   Biçim: blok_adi:renkhex  (boşlukla ayır). Renk yazmazsan adından otomatik bulunur.
+   Örnek: SEED_EXTRA="concrete_lime:70b919 gold_block:f9d23c quartz_block"  */
+const SEED_EXTRA="quartz:ebe5de quartz_block_pink:e1abba quartz_block_yellow:eecd84 quartz_block_green:acb684 quartz_block_violet:ae8cc0 quartz_block_black:8b8885 quartz_block_blue:9593ba quartz_block_grey:bab8b5 apple:c8a66a junglewood:a0724a cherry_blossom:e3b5ad glowstone:d8a95e stonebrickcracked:6e6e6e amethyst_lamp_off:8a62b8 sandstonebrick:d0c386 cherry_blossom_tree:4a2f3a quartz_pillar_pink:dea9b6 quartz_pillar_yellow:ebca7f quartz_pillar_green:a9b380 quartz_pillar_violet:ac8abc quartz_pillar_black:888581 quartz_pillar_blue:9290b6 quartz_pillar_grey:b8b6b1 quartz_pillar:e6e0d6 quartz_chiseled_pink:dda7b4 quartz_chiseled_grey:b6b4af quartz_chiseled_violet:aa88ba quartz_chiseled_blue:918eb4 quartz_chiseled_black:87837f quartz_chiseled:e3ddd3 quartz_chiseled_green:a7b17e quartz_chiseled_yellow:e9c87e brick_light:b4665a brick_dark:7a3a32 brick_color:a05a4a brick:96534a stair_concrete_concrete_red:a02722 stair_concrete_concrete_blue:2c2e8f stair_concrete_concrete_green:5e7c16 stair_concrete_concrete_dark_green:495b24 stair_concrete_concrete_yellow:f1af15 stair_concrete_concrete_pink:d5658f stair_concrete_concrete_dark_grey:3d4044 stair_concrete_concrete_grey:7f8283 stair_concrete_concrete_orange:e06100 stair_concrete_concrete_magenta:a9309f stair_concrete_concrete_cyan:157788 stair_concrete_concrete_brown:603c20 stair_concrete_concrete_white:d9dcdc stair_concrete_concrete_black:161619 slab_concrete_concrete_red:a02722 slab_concrete_concrete_blue:2c2e8f slab_concrete_concrete_green:5e7c16 slab_concrete_concrete_dark_green:495b24 slab_concrete_concrete_yellow:f1af15 slab_concrete_concrete_pink:d5658f slab_concrete_concrete_dark_grey:3d4044 slab_concrete_concrete_grey:7f8283 slab_concrete_concrete_orange:e06100 slab_concrete_concrete_magenta:a9309f slab_concrete_concrete_cyan:157788 slab_concrete_concrete_brown:603c20 slab_concrete_concrete_white:d9dcdc slab_concrete_concrete_black:161619 glass_red:bc6864 glass_blue:6b6db1 glass_pink:e293b1 glass_green:8ea35c glass_yellow:f5c75b glass_dark_green:808c66 glass_cyan:5ba0ac glass_grey:a5a8a8 glass_dark_grey:77797c glass_violet:9263ba glass_orange:e9904c glass_brown:907663 glass_black:5c5c5e glass_white:e4e6e6 glass:cfe8f0 lightstone_red_off:b3524e lightstone_blue_off:5658a5 lightstone_green_off:7e9645 lightstone_yellow_off:f4bf44 lightstone_grey_off:999b9c lightstone_dark_grey_off:646669 lightstone_black_off:454547 lightstone_white_off:e1e3e3 lightstone_pink_off:dd84a5 lightstone_brown_off:80634d lightstone_cyan_off:4492a0 lightstone_dark_green_off:6d7c50 lightstone_magenta_off:ba59b2 lightstone_orange_off:e68133 lightstone_violet_off:834db0 carved_cyan:126574 carved_black:131315 carved_white:b8bbbb carved_blue:25277a carved_pink:b5567a carved_violet:551b85 carved_magenta:902987 carved_dark_grey:34363a carved_dark_green:3e4d1f carved_green:506913 carved_grey:6c6e6f carved_yellow:cd9512 carved_orange:be5200 carved_brown:52331b carved_red:88211d sandstonecarved:cfc17f sandstonesmooth:dacd96 redsand:be6621 redsandstone:b4622a redsandstonesmooth:bd6a2c redsandstonecarved:ae5f2a brick_snow_inv:e8eeee cobble_inv:838383 sandstone_inv:d2c58b";
+const SEEDV=3;
+const WRD=w=>new RegExp('(?:^|[^a-z])(?:'+w+')(?:[^a-z]|$)');
+const GW=[[WRD('dark_gray'),'3d4044'],[WRD('light_gray|silver'),'9d9d97'],[WRD('gray'),'7f8283'],[WRD('dark_green'),'495b24'],[WRD('dark_blue|navy'),'1f2a6b'],[WRD('light_blue|sky|aqua'),'3ab3da'],[WRD('lime'),'70b919'],[WRD('white'),'d9dcdc'],[WRD('black'),'161619'],[WRD('magenta'),'a9309f'],[WRD('violet'),'64209c'],[WRD('purple'),'792aac'],[WRD('pink'),'d5658f'],[WRD('orange'),'e06100'],[WRD('yellow'),'f1af15'],[WRD('gold'),'f9d23c'],[WRD('green'),'5e7c16'],[WRD('cyan|teal'),'157788'],[WRD('blue'),'2c2e8f'],[WRD('brown'),'603c20'],[WRD('red'),'a02722'],[WRD('tan|beige|cream'),'d6c28a']];
+function hsl2hex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return'#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
+function guessColor(name){const n=String(name||'').toLowerCase().replace('minecraft:','').replace(/grey/g,'gray').trim();
+if(!n)return'#808080';
+for(const[r,h]of GW)if(r.test(n))return'#'+h;
+try{const h=mcColor(n);if(h)return h}catch(e){}
+let x=0;for(const ch of n)x=(x*31+ch.charCodeAt(0))>>>0;return hsl2hex(x%360,55,50)}
+const seed=()=>(SEED+' '+SEED_EXTRA).split(/\s+/).filter(s=>s.includes(':')||s.length>2).map(s=>{const[n,c]=s.split(':');return{n,c:/^[0-9a-f]{6}$/i.test(c||'')?'#'+c:guessColor(n),on:1}});
+let BL=LS.get('wb_blocks',null);if(!BL){BL=seed();LS.set('wb_blocks',BL);LS.set('wb_seedv',SEEDV)}
+if(LS.get('wb_seedv',0)<SEEDV){const h=new Set(BL.map(b=>b.n));seed().forEach(b=>{if(!h.has(b.n))BL.push(b)});LS.set('wb_blocks',BL);LS.set('wb_seedv',SEEDV)}
+const kind=n=>/^(stair|slab)_/.test(n)||n=='ladder'||n=='chest'?'o':'b';
+const colOf=n=>(BL.find(b=>b.n==n)||{}).c||'#999999';
+const sv=()=>{LS.set('wb_blocks',BL);rbl()};
+function rbl(){$('bt').innerHTML=BL.map((b,i)=>`<tr><td><input type="color" value="${b.c}" data-c="${i}"></td><td>${b.n}${kind(b.n)=='o'?' <span class="m">(özel)</span>':''}</td><td><label><input type="checkbox" data-o="${i}" ${b.on?'checked':''}> aktif</label></td><td><button data-d="${i}">Sil</button></td></tr>`).join('');
+$('dl').innerHTML=BL.map(b=>`<option value="${b.n}">`).join('')}
+$('bt').onchange=e=>{const t=e.target;if(t.dataset.c!=null)BL[t.dataset.c].c=t.value;if(t.dataset.o!=null)BL[t.dataset.o].on=t.checked?1:0;LS.set('wb_blocks',BL)};
+$('bt').onclick=e=>{const i=e.target.dataset.d;if(i!=null&&confirm(BL[i].n+' silinsin mi?')){BL.splice(i,1);sv()}};
+let bcT=false;$('bc').oninput=()=>{bcT=true};$('bn').oninput=()=>{if(!bcT)$('bc').value=guessColor($('bn').value)};
+$('ba').onclick=()=>{const n=$('bn').value.trim().toLowerCase().replace(/\s+/g,'_');if(!n)return;const c=bcT?$('bc').value:guessColor(n);const i=BL.findIndex(b=>b.n==n);if(i>=0)BL.splice(i,1);BL.unshift({n,c,on:1});$('bn').value='';bcT=false;$('bc').value='#808080';sv()};
+$('bs').onclick=()=>{const h=new Set(BL.map(b=>b.n));seed().forEach(b=>{if(!h.has(b.n))BL.push(b)});sv()};
+$('be').onclick=()=>$('bx').value=JSON.stringify(BL);
+$('bi').onclick=()=>{try{JSON.parse($('bx').value).forEach(b=>{if(!b.n)return;const i=BL.findIndex(x=>x.n==b.n);if(i>=0)BL.splice(i,1);BL.unshift({n:b.n,c:b.c||guessColor(b.n),on:b.on===0?0:1})});sv()}catch(e){alert('JSON okunamadı')}};
+rbl();
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.add('off'));b.classList.remove('off');['tb','tp','ts','tc'].forEach(t=>$(t).hidden=t!=b.dataset.t)});
+// viewer
+const cv=$('cv'),st=$('st');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(50,1,.05,100000);
+S.add(new THREE.AmbientLight(0xffffff,.7));const Ld=new THREE.DirectionalLight(0xffffff,.8);Ld.position.set(-30,80,-40);S.add(Ld);
+let T=new THREE.Vector3(),Dd=60,yaw=.4,pit=.3,mesh=null,HM=null;
+function cam(){C.position.set(T.x+Dd*Math.sin(yaw)*Math.cos(pit),T.y+Dd*Math.sin(pit),T.z-Dd*Math.cos(yaw)*Math.cos(pit));C.near=Math.max(.02,Dd*.02);C.far=Math.max(5000,Dd*100);C.updateProjectionMatrix();C.lookAt(T);R.render(S,C)}
+function rs(){R.setSize(cv.clientWidth,cv.clientHeight,false);C.aspect=cv.clientWidth/cv.clientHeight;C.updateProjectionMatrix();cam()}
+addEventListener('resize',rs);
+const P=new Map(),clz=v=>Math.min(20000,Math.max(.3,v));
+function panBy(dx,dy){C.updateMatrixWorld(true);const k=2*Dd*Math.tan(C.fov*Math.PI/360)/Math.max(1,cv.clientHeight),r=new THREE.Vector3().setFromMatrixColumn(C.matrixWorld,0),u=new THREE.Vector3().setFromMatrixColumn(C.matrixWorld,1);T.addScaledVector(r,-dx*k).addScaledVector(u,dy*k)}
+cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointerup=cv.onpointercancel=e=>{P.delete(e.pointerId)};
+cv.oncontextmenu=e=>e.preventDefault();
+cv.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;
+if(P.size==1){const dx=e.clientX-o[0],dy=e.clientY-o[1];if((e.buttons&2)||e.shiftKey)panBy(dx,dy);else{yaw-=dx*.008;pit=Math.max(-1.5,Math.min(1.5,pit+dy*.008))}P.set(e.pointerId,[e.clientX,e.clientY])}
+else if(P.size==2){const a0=[...P.values()];P.set(e.pointerId,[e.clientX,e.clientY]);const a1=[...P.values()],md=a=>[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],ds=a=>Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),m0=md(a0),m1=md(a1),d0=ds(a0),d1=ds(a1);
+if(d0>5&&d1>5)Dd=clz(Dd*d0/d1);panBy(m1[0]-m0[0],m1[1]-m0[1])}
+else P.set(e.pointerId,[e.clientX,e.clientY]);
+cam()};
+cv.onwheel=e=>{e.preventDefault();Dd=clz(Dd*Math.exp(e.deltaY*.0015));cam()};
+$('vr').onclick=()=>{if(!HM)return;T.copy(HM.T);Dd=HM.Dd;yaw=HM.yaw;pit=HM.pit;cam()};
+function finish(items,v){
+const ch=chunk(items),bx=items.flatMap(i=>i.bs);CH=ch;
+if(mesh){S.remove(mesh);mesh.geometry.dispose();mesh.material.dispose()}
+mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial(),Math.max(1,bx.length));
+const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3(),cc=new THREE.Color();let mx=[1,1,1];
+bx.forEach(([x,y,z,a,b,c,h],i)=>{p.set(-x,y,z);s.set(a*.998,b*.998,c*.998);M.compose(p,Q,s);mesh.setMatrixAt(i,M);cc.set(h);mesh.setColorAt(i,cc);mx=[Math.max(mx[0],x+a/2),Math.max(mx[1],y+b/2),Math.max(mx[2],z+c/2)]});
+mesh.count=bx.length;mesh.frustumCulled=false;S.add(mesh);T.set(-mx[0]/2,mx[1]/2,mx[2]/2);Dd=Math.max(...mx)*1.3+6;yaw=v==2?.5:0;pit=v==1?1.2:v==2?.3:.05;HM={T:T.clone(),Dd,yaw,pit};cam();
+st.textContent=`${items.length} komut grubu · ${ch.length} parça · ${ch.reduce((a,c)=>a+c.length,0)} karakter · yaklaşık ${Math.ceil(mx[0])}×${Math.ceil(mx[1])}×${Math.ceil(mx[2])} blok`;
+const out=$('out');out.innerHTML='';
+ch.forEach((t,i)=>{const d=document.createElement('div');d.className='ch';
+d.innerHTML=`<div class="sp"><b>Parça ${i+1}/${ch.length} (${t.length} karakter)</b><button>Kopyala</button></div><textarea readonly></textarea>`;
+d.querySelector('textarea').value=t;
+d.querySelector('button').onclick=async e=>{const ta=d.querySelector('textarea');try{await navigator.clipboard.writeText(t)}catch(_){ta.select();document.execCommand('copy')}e.target.textContent='Kopyalandı';setTimeout(()=>e.target.textContent='Kopyala',1500)};
+out.appendChild(d)})}
+// 2D
+let IM=null;$('pf').onchange=e=>{const im=new Image();im.onload=()=>{IM=im;st.textContent='Resim yüklendi ('+im.width+'×'+im.height+')'};im.src=URL.createObjectURL(e.target.files[0])};
+$('pg').onclick=()=>{if(!IM){st.textContent='Önce resim seç.';return}
+const pal=BL.filter(b=>b.on&&kind(b.n)=='b').map(b=>({n:b.n,c:[1,3,5].map(i=>parseInt(b.c.substr(i,2),16))}));if(!pal.length){st.textContent='Aktif blok yok.';return}
+const N=+$('pr').value,land=IM.width>=IM.height,W=land?N:Math.max(1,Math.round(N*IM.width/IM.height)),H=land?Math.max(1,Math.round(N*IM.height/IM.width)):N;
+const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.drawImage(IM,0,0,W,H);const px=x.getImageData(0,0,W,H).data,wall=$('pd').value=='w',M=new Map();
+for(let r=0;r<H;r++)for(let q=0;q<W;q++){const o=(r*W+q)*4;if(px[o+3]<128)continue;let bi=0,bd=1e9;pal.forEach((p,i)=>{const d=(p.c[0]-px[o])**2+(p.c[1]-px[o+1])**2+(p.c[2]-px[o+2])**2;if(d<bd){bd=d;bi=i}});
+M.set(wall?K(q,H-1-r,0):K(q,0,H-1-r),pal[bi].n)}
+finish(cubes(M),wall?0:1)};
+// 3D
+function nbt(buf){const v=new DataView(buf),u=new Uint8Array(buf);let p=0;
+const rd={1:()=>v.getInt8(p++),2:()=>{const r=v.getInt16(p);p+=2;return r},3:()=>{const r=v.getInt32(p);p+=4;return r},4:()=>{p+=8},5:()=>{p+=4},6:()=>{p+=8}};
+const str=()=>{const n=v.getUint16(p);p+=2;const s=new TextDecoder().decode(u.subarray(p,p+n));p+=n;return s};
+function pay(t){if(rd[t])return rd[t]();if(t==7){const n=v.getInt32(p);p+=4;const r=u.subarray(p,p+n);p+=n;return r}if(t==8)return str();
+if(t==9){const it=v.getInt8(p++),n=v.getInt32(p);p+=4;const a=[];for(let i=0;i<n;i++)a.push(pay(it));return a}
+if(t==10){const o={};for(;;){const tt=v.getInt8(p++);if(!tt)break;const k=str();o[k]=pay(tt)}return o}
+if(t==11){const n=v.getInt32(p);p+=4;const a=[];for(let i=0;i<n;i++){a.push(v.getInt32(p));p+=4}return a}
+if(t==12){const n=v.getInt32(p);p+=4;const a=new Int32Array(n*2);for(let i=0;i<n;i++){a[2*i+1]=v.getInt32(p);a[2*i]=v.getInt32(p+4);p+=8}return a}}
+p++;str();return pay(10)}
+const DM={'minecraft:purpur_block':'amethyst_block','minecraft:purpur_pillar':'concrete_violet','minecraft:end_stone_bricks':'sandstone','minecraft:magenta_stained_glass':'glass_magenta','minecraft:end_rod':'lightstone_gray_off','minecraft:obsidian':'obsidian','minecraft:purpur_stairs':'stair_concrete_concrete_violet','minecraft:purpur_slab':'slab_concrete_concrete_violet','minecraft:ladder':'ladder','minecraft:chest':'chest'};
+let MP=Object.assign({},DM,LS.get('wb_map',{})),NB=null,CNT={};
+const CW={light_blue:'3ab3da',light_gray:'8e8e86',white:'e9ecec',orange:'f07613',magenta:'bd44b3',yellow:'f8c627',lime:'70b919',pink:'ed8dac',gray:'3e4447',cyan:'158991',purple:'792aac',blue:'35399d',brown:'724728',green:'546d1b',red:'a12722',black:'141519'};
+const RL=[[/dark_oak/,'4a3320'],[/mangrove/,'773636'],[/spruce/,'7a5a34'],[/birch/,'d6c28a'],[/jungle/,'b07a50'],[/acacia/,'a8512f'],[/cherry/,'e3b5ad'],[/bamboo/,'c8b255'],[/crimson/,'7a3a56'],[/warped/,'2b7b73'],[/oak/,'b8945f'],[/blackstone/,'2a252c'],[/deepslate/,'4d4d52'],[/end_stone/,'dbdba0'],[/purpur/,'a77ba7'],[/red_sand/,'be6621'],[/sand/,'dbcf9e'],[/quartz/,'ebe5de'],[/dark_prismarine/,'345c4c'],[/prismarine/,'5b9a8e'],[/sea_lantern/,'cde7e0'],[/glowstone/,'d8a95e'],[/obsidian/,'15101f'],[/bedrock/,'555555'],[/netherrack/,'6f3030'],[/nether_brick/,'2c161b'],[/soul_/,'51402f'],[/magma/,'8b3a12'],[/basalt/,'4a4a4e'],[/tuff/,'6c6d62'],[/calcite/,'e0e0d8'],[/amethyst/,'9b6fc4'],[/mossy/,'6d8052'],[/cobble/,'838383'],[/stone_brick/,'767676'],[/andesite/,'888888'],[/diorite/,'bdbdbd'],[/granite/,'9a6b58'],[/stone/,'7d7d7d'],[/brick/,'96534a'],[/mud/,'3d3a40'],[/clay/,'a0a6b4'],[/terracotta/,'98594a'],[/dirt|farmland|path/,'866043'],[/podzol/,'5b4a2a'],[/grass/,'6a9a3c'],[/moss/,'596d2c'],[/leaves/,'3c8a2a'],[/snow/,'f5fafa'],[/blue_ice/,'74a8f5'],[/packed_ice/,'7fa7e0'],[/ice/,'9bc3f0'],[/gravel/,'837f7e'],[/oxidized/,'52a385'],[/copper/,'c26b4a'],[/netherite/,'3a363b'],[/iron/,'dcdcdc'],[/gold/,'f9d23c'],[/diamond/,'6ee7e0'],[/emerald/,'2ecb5e'],[/lapis/,'1f43a6'],[/redstone/,'a81b0c'],[/coal/,'101010'],[/glass/,'cfe8f0'],[/hay/,'c6a31a'],[/sponge/,'c9c94a'],[/pumpkin/,'c97a1a'],[/bone/,'e8e4d0']];
+function mcColor(n){n=n.replace('minecraft:','');const vm=n.match(/^vox:([0-9a-f]{6})$/);if(vm)return'#'+vm[1];if(n.startsWith('obj:'))return'#808080';
+if(/wool|concrete|terracotta|glazed|stained|shulker/.test(n)){const k=Object.keys(CW).find(c=>n.includes(c));if(k)return'#'+CW[k]}
+const r=RL.find(x=>x[0].test(n));return r?'#'+r[1]:null}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+function near(h,l){let b=null,bd=1e9;const a=rgb(h);l.forEach(e=>{const c=rgb(e.c),d=Math.hypot(a[0]-c[0],a[1]-c[1],a[2]-c[2]);if(d<bd){bd=d;b=e}});return b?[b,bd]:null}
+const SKIP=/(fence|gate|door|button|plate|torch|lantern|sign|carpet|banner|_bed$|head|skull|brewing|flower|vine|chain|bars|candle|(^|_)pot|water|lava|^air$|cave_air|barrier|void|wall|_rod|rail|pane)/;
+function resolve(n,sel){if(sel=='skip')return null;if(sel&&sel!='auto')return sel;
+const s=n.replace('minecraft:','');
+if(/ladder/.test(s))return BL.some(b=>b.n=='ladder')?'ladder':null;
+if(/chest/.test(s))return BL.some(b=>b.n=='chest')?'chest':null;
+if(SKIP.test(s)||/trapdoor/.test(s))return null;
+const hx=mcColor(s);if(!hx)return null;
+const act=BL.filter(b=>b.on),full=near(hx,act.filter(b=>kind(b.n)=='b')),kd=s.includes('stairs')?'stair_':s.includes('slab')?'slab_':null;
+if(kd){const sp=near(hx,act.filter(b=>b.n.startsWith(kd)));if(sp&&sp[1]<=120)return sp[0].n;return $('nfull').checked&&full?full[0].n:null}
+return full?full[0].n:null}
+function opts(n,v){const s=n.replace('minecraft:',''),kd=s.includes('stairs')?'stair_':s.includes('slab')?'slab_':'';
+let l=BL.filter(b=>kd?b.n.startsWith(kd):kind(b.n)=='b').map(b=>b.n);if(v&&!['auto','skip'].includes(v)&&!l.includes(v))l.unshift(v);
+return`<option value="auto">Otomatik</option><option value="skip">Atla</option>`+l.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('')}
+function rnt(){$('nt').innerHTML='<tr><td>Minecraft bloğu</td><td>Adet</td><td>Seçim</td><td>Sonuç</td></tr>'+Object.entries(CNT).sort((a,b)=>b[1]-a[1]).map(([n,c])=>{const v=MP[n]||'auto',h=mcColor(n);
+return`<tr><td><span style="display:inline-block;width:12px;height:12px;background:${h||'transparent'};border:1px solid #888"></span> ${n.replace('minecraft:','')}</td><td>${c}</td><td><select data-m="${n}">${opts(n,v).replace(`value="${v}"`,`value="${v}" selected`)}</select></td><td data-r="${n}"></td></tr>`}).join('');upr()}
+function upr(){document.querySelectorAll('#nt select').forEach(e=>{const n=e.dataset.m,r=resolve(n,e.value),c=document.querySelector(`[data-r="${n}"]`);c.innerHTML=r?`<span style="display:inline-block;width:12px;height:12px;background:${colOf(r)};border:1px solid #888"></span> ${r}`:'<i>atlanır</i>'})}
+$('nt').onchange=e=>{if(e.target.dataset.m){MP[e.target.dataset.m]=e.target.value;LS.set('wb_map',MP);upr()}};
+$('nfull').onchange=upr;
+$('na').onclick=()=>{Object.keys(CNT).forEach(n=>MP[n]='auto');LS.set('wb_map',MP);rnt()};
+$('nf').onchange=async e=>{try{st.textContent='Dosya okunuyor…';await new Promise(r=>setTimeout(r,30));let b=await e.target.files[0].arrayBuffer();if(new Uint8Array(b)[0]==0x1f){const s=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'));b=await new Response(s).arrayBuffer()}
+const fn=e.target.files[0].name.toLowerCase();NB=fn.endsWith(".vox")?vox(b):fn.endsWith(".obj")?obj(new TextDecoder().decode(b),+$("ms").value||64):fn.endsWith(".schem")?schem(nbt(b)):fn.endsWith(".litematic")?litematic(nbt(b)):nbt(b);CNT={};const cn=new Array(NB.palette.length).fill(0);NB.blocks.forEach(k=>cn[k.state]++);NB.palette.forEach((q,i)=>{if(cn[i])CNT[q.Name]=(CNT[q.Name]||0)+cn[i]});rnt();
+st.textContent=`Yapı okundu: ${NB.size.join('×')} · ${NB.blocks.length} blok. Seçimleri kontrol edip Üret'e bas.`}catch(err){st.textContent='Dosya okunamadı: '+err.message}};
+function buildItems(NB,RS){
+const sx=NB.size[0],Cm=new Map(),Sp=new Map();let skipped=0;
+NB.blocks.forEach(b=>{const q=NB.palette[b.state],n=q.Name,mt=RS[n];if(!mt){skipped++;return}const pr=q.Properties||{},k=K(sx-1-b.pos[0],b.pos[1],b.pos[2]);
+if(n.includes('stairs')&&mt.startsWith('stair_')){let p=FD[pr.facing];if(pr.half=='top')p=INV[p];Sp.set(k,[mt,p])}
+else if(n.includes('slab')&&mt.startsWith('slab_'))Sp.set(k,[mt,pr.type=='top'?20:0]);
+else if(n.endsWith('ladder')&&mt.includes('ladder'))Sp.set(k,[mt,LAD[pr.facing]]);
+else if(n.endsWith('chest')&&mt=='chest')Sp.set(k,[mt,CHF[pr.facing]]);
+else Cm.set(k,mt)});
+const mn=[1e9,1e9,1e9];let any=0;
+for(const m of[Cm,Sp])for(const k of m.keys()){const a=UK(k);any=1;if(a[0]<mn[0])mn[0]=a[0];if(a[1]<mn[1])mn[1]=a[1];if(a[2]<mn[2])mn[2]=a[2]}
+if(!any)return null;
+const sh=m=>{const r=new Map();m.forEach((v,k)=>{const a=UK(k);r.set(K(a[0]-mn[0],a[1]-mn[1],a[2]-mn[2]),v)});return r};
+return{items:cubes(sh(Cm)).concat(specials(sh(Sp))),skipped}}
+$('ng').onclick=async()=>{if(!NB){st.textContent='Önce yapı dosyası seç.';return}
+const RS={};document.querySelectorAll('#nt select').forEach(e=>{MP[e.dataset.m]=e.value;RS[e.dataset.m]=resolve(e.dataset.m,e.value)});LS.set('wb_map',MP);
+st.textContent='Üretiliyor… (büyük yapılarda biraz sürebilir)';await new Promise(r=>setTimeout(r,50));
+try{const t0=Date.now(),res=buildItems(NB,RS);if(!res){st.textContent='Eşlenmiş blok yok.';return}
+finish(res.items,2);st.textContent+=` · atlanan: ${res.skipped} blok · ${((Date.now()-t0)/1000).toFixed(1)} sn`}catch(err){st.textContent='Üretilemedi: '+err.message}};
+let CH=[];
+const dl=(blob,name)=>{const cap=window.Capacitor,pl=cap&&cap.Plugins&&cap.Plugins.SaveFile,nat=cap&&cap.isNativePlatform?cap.isNativePlatform():!!pl;
+if(pl&&nat){const fr=new FileReader();fr.onload=()=>{pl.save({name,mime:blob.type||'application/octet-stream',data:String(fr.result).split(',')[1]}).then(()=>{st.textContent='İndirilenler klasörüne kaydedildi: '+name;alert('İndirilenler klasörüne kaydedildi:\n'+name)}).catch(err=>{st.textContent='Kaydedilemedi: '+(err&&err.message||err);alert('Kaydedilemedi: '+(err&&err.message||err))})};fr.onerror=()=>alert('Dosya hazırlanamadı');fr.readAsDataURL(blob);return}
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('txt').onclick=()=>{if(!CH.length){st.textContent='Önce bir yapı üret.';return}dl(new Blob([CH.map((c,i)=>`### PARCA ${i+1}/${CH.length}\n${c}`).join('\n')],{type:'text/plain'}),'worldedit-komutlar.txt')};
+$('pdf').onclick=()=>{if(!CH.length){st.textContent='Önce bir yapı üret.';return}if(!window.jspdf){alert('PDF kütüphanesi yüklenemedi (internet?)');return}
+const d=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:'a4'});let first=1;
+CH.forEach((c,i)=>{const ls=c.trim().split('\n');let k=0;while(k<ls.length){if(!first)d.addPage();first=0;d.setFont('helvetica','bold');d.setFontSize(10);d.text(`Parca ${i+1}/${CH.length} (${c.length} karakter)`,30,28);d.setFont('courier','normal');d.setFontSize(7);
+for(let col=0;col<7;col++)for(let row=0;row<66&&k<ls.length;row++)d.text(ls[k++],30+col*107,46+row*8.6)}});
+dl(d.output('blob'),'worldedit-komutlar.pdf')};
+function litematic(r){const regs=Object.values(r.Regions||{});if(!regs.length)throw Error('litematic içinde bölge yok');
+const nm=[],pm=new Map(),list=[];let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+const pid=q=>{const pr=q.Properties||{},key=q.Name+JSON.stringify(pr);let i=pm.get(key);if(i==null){i=nm.length;pm.set(key,i);nm.push({Name:q.Name,Properties:pr})}return i};
+for(const g of regs){const P=g.Position,Z=g.Size,ax=[Math.abs(Z.x),Math.abs(Z.y),Math.abs(Z.z)],
+o=[P.x+(Z.x<0?Z.x+1:0),P.y+(Z.y<0?Z.y+1:0),P.z+(Z.z<0?Z.z+1:0)],pal=g.BlockStatePalette,W=ax[0],H=ax[1],L=ax[2];
+const bits=Math.max(2,32-Math.clz32(pal.length-1)),mask=(1<<bits)-1,w=g.BlockStates,air=pal.map(q=>/(^|:)(cave_|void_)?air$/.test(q.Name)),map=pal.map((q,i)=>air[i]?-1:pid(q));
+const blocks=[];let i=0;
+for(let y=0;y<H;y++)for(let z=0;z<L;z++)for(let x=0;x<W;x++,i++){const b=i*bits,wi=Math.floor(b/32),of=b-wi*32;let v=w[wi]>>>of;if(of+bits>32)v|=w[wi+1]<<(32-of);v&=mask;
+const m=v<map.length?map[v]:-1;if(m<0)continue;blocks.push([o[0]+x,o[1]+y,o[2]+z,m]);
+const X=o[0]+x,Y=o[1]+y,Zz=o[2]+z;if(X<mn[0])mn[0]=X;if(Y<mn[1])mn[1]=Y;if(Zz<mn[2])mn[2]=Zz;if(X>mx[0])mx[0]=X;if(Y>mx[1])mx[1]=Y;if(Zz>mx[2])mx[2]=Zz}
+list.push(blocks)}
+const out=[];for(const bl of list)for(const b of bl)out.push({pos:[b[0]-mn[0],b[1]-mn[1],b[2]-mn[2]],state:b[3]});
+if(!out.length)throw Error('litematic boş (sadece hava)');
+return{size:[mx[0]-mn[0]+1,mx[1]-mn[1]+1,mx[2]-mn[2]+1],palette:nm,blocks:out}}
+function schem(r){r=r.Schematic||r;const W=r.Width,H=r.Height,L=r.Length,B=r.Blocks||r,d=B.BlockData||B.Data,nm=[],blocks=[];
+Object.entries(B.Palette).forEach(([s,i])=>{const m=s.match(/^([^\[]+)(?:\[(.*)\])?$/),pr={};(m[2]||'').split(',').filter(Boolean).forEach(q=>{const[a,b]=q.split('=');pr[a]=b});nm[i]={Name:m[1],Properties:pr}});
+let p=0,i=0;while(p<d.length){let v=0,sh=0,b;do{b=d[p++];v|=(b&127)<<sh;sh+=7}while(b&128);
+if(!/air$/.test(nm[v].Name))blocks.push({pos:[i%W,(i/(W*L))|0,((i/W)|0)%L],state:v});i++}
+return{size:[W,H,L],palette:nm,blocks}}
+function vox(buf){const v=new DataView(buf),rd=(o,n)=>[...Array(n)].map((_,i)=>v.getUint8(o+i)),xy=[];let p=8,sz=[1,1,1],pal=null;
+while(p<buf.byteLength-12){const c=String.fromCharCode(...rd(p,4)),n=v.getInt32(p+4),ch=v.getInt32(p+8),o=p+12;
+if(c=='MAIN'){p=o;continue}
+if(c=='SIZE')sz=[v.getInt32(o),v.getInt32(o+4),v.getInt32(o+8)];
+if(c=='XYZI'){const k=v.getInt32(o);for(let i=0;i<k;i++)xy.push(rd(o+4+i*4,4))}
+if(c=='RGBA')pal=rd(o,1024);
+p=o+n+ch}
+const nm=[],mp={},blocks=[];xy.forEach(([x,y,z,i])=>{if(!(i in mp)){const q=(i-1)*4;mp[i]=nm.length;nm.push({Name:'vox:'+(pal?[0,1,2].map(j=>pal[q+j].toString(16).padStart(2,'0')).join(''):'808080')})}blocks.push({pos:[x,z,y],state:mp[i]})});
+return{size:[sz[0],sz[2],sz[1]],palette:nm,blocks}}
+function obj(txt,N){const V=[],T=[];let m='obj:model';
+txt.split('\n').forEach(l=>{const a=l.trim().split(/\s+/);if(a[0]=='v')V.push(a.slice(1,4).map(Number));else if(a[0]=='usemtl')m='obj:'+a[1];else if(a[0]=='f'){const f=a.slice(1).map(s=>{const i=parseInt(s);return i<0?V.length+i:i-1});for(let i=1;i<f.length-1;i++)T.push([f[0],f[i],f[i+1],m])}});
+if(!T.length)throw Error('yüzey bulunamadı');
+const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];V.forEach(v=>v.forEach((c,i)=>{mn[i]=Math.min(mn[i],c);mx[i]=Math.max(mx[i],c)}));
+const s=(N-1)/(Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])||1),P=V.map(v=>v.map((c,i)=>(c-mn[i])*s)),nm=[],mp={},seen=new Map(),dd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+T.forEach(([a,b,c,m])=>{const A=P[a],B=P[b],C=P[c],n=Math.ceil(Math.max(dd(A,B),dd(A,C),dd(B,C))*2)+1;
+for(let i=0;i<=n;i++)for(let j=0;j<=n-i;j++){const u=i/n,w=j/n,q=[0,1,2].map(d=>Math.round(A[d]*(1-u-w)+B[d]*u+C[d]*w)),k=K(...q);
+if(!seen.has(k)){if(!(m in mp)){mp[m]=nm.length;nm.push({Name:m})}seen.set(k,{pos:q,state:mp[m]})}}});
+const blocks=[...seen.values()],size=[0,1,2].map(d=>blocks.reduce((a,b)=>Math.max(a,b.pos[d]+1),1));return{size,palette:nm,blocks}}
+// sekiller
+const LIM={cyl:70,hcyl:70,spr:10,hspr:10,do:20,hdo:20};let SH=[];
+const scmd=s=>s.k.endsWith('cyl')?`/${s.k} ${s.a} ${s.h} ${s.r} ${s.b}`:`/${s.k} ${s.r} ${s.b}`;
+function shp(s){const{k,a,h,r}=s,hol=k[0]=='h',ty=k.replace('h',''),R=r+.5,out=[],ok=d=>d<=R*R&&(!hol||d>(r-.5)*(r-.5));
+for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){
+if(ty=='cyl'){if(ok(i*i+j*j))for(let l=0;l<h;l++)out.push(a=='y'?[i,l,j]:a=='x'?[l,i,j]:[i,j,l])}
+else for(let m=ty=='do'?0:-r;m<=r;m++)if(ok(i*i+j*j+m*m))out.push([i,m,j])}
+return out}
+function surf(a){if(a.length<3000)return a;const q=new Set(a.map(p=>K(p[0],p[1],p[2])));
+const r=a.filter(p=>!(q.has(K(p[0]+1,p[1],p[2]))&&q.has(K(p[0]-1,p[1],p[2]))&&q.has(K(p[0],p[1]+1,p[2]))&&q.has(K(p[0],p[1]-1,p[2]))&&q.has(K(p[0],p[1],p[2]+1))&&q.has(K(p[0],p[1],p[2]-1))));
+return r.length>400000?[]:r}
+function rsh(){$('cl').innerHTML=SH.length?SH.map((s,i)=>`<div class="sp"><span>${scmd(s)} <span class="m">konum ${s.o.join(',')}</span></span><button data-x="${i}">Sil</button></div>`).join(''):'<span class="m">Henüz şekil yok.</span>'}
+$('cl').onclick=e=>{const i=e.target.dataset.x;if(i!=null){SH.splice(i,1);rsh()}};
+$('cadd').onclick=()=>{const k=$('cs').value,r=Math.round(+$('cr').value),h=Math.max(1,Math.round(+$('ch').value)),b=$('cb').value.trim().toLowerCase();
+if(!b||r<1){st.textContent='Blok adı ve yarıçap gir.';return}
+if(r>LIM[k]){st.textContent='/'+k+' en fazla '+LIM[k]+' olabilir.';return}
+SH.push({k,a:$('ca').value,h,r,b,o:['cx','cy','cz'].map(i=>Math.round(+$(i).value)||0)});rsh()};
+$('cclr').onclick=()=>{SH=[];rsh()};
+$('cgen').onclick=()=>{if(!SH.length){st.textContent='Önce şekil ekle.';return}
+const V=SH.map(shp),mn=[1e9,1e9,1e9];V.forEach((v,j)=>v.forEach(p=>{for(let d=0;d<3;d++)mn[d]=Math.min(mn[d],p[d]+SH[j].o[d])}));
+finish(SH.map((s,j)=>({t:s.o,ls:[scmd(s)],bs:surf(V[j]).map(p=>[p[0]+s.o[0]-mn[0]+.5,p[1]+s.o[1]-mn[1]+.5,p[2]+s.o[2]-mn[2]+.5,1,1,1,colOf(s.b)])})),2)};
+rsh();
+rs();
+</script></body></html>
